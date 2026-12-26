@@ -8,7 +8,7 @@
   'use strict';
 
   // ---------- 기본값 ----------
-  const APP_VERSION = '13';
+  const APP_VERSION = '14';
   // 공용 API 키: 비어 있으면 각자 자기 키를 넣어야 해요. (이 사이트 주소와 Drive API로만 쓸 수 있게 제한된 키)
   const PUBLIC_KEY = 'AIzaSyArUAhJpY_hdIBUlAtIX-T-E24J5FNlYo0';
   const CFG_KEY = 'frame.config.v1';
@@ -343,6 +343,7 @@
     }
     scheduleAdvance(my);
     updateStatus();
+    updateSoundButton();
   }
 
   function setPaused(p) {
@@ -359,6 +360,28 @@
     $('icoPause').hidden = paused;
     $('icoPlay').hidden = !paused;
     $('lblPause').textContent = paused ? '재생' : '일시정지';
+  }
+
+  // ---------- 동영상 소리 ----------
+  // 기기가 소리 자동 재생을 막아 조용히 나오는 중이면 '꺼짐'으로 봐요
+  const soundOn = () => {
+    const v = current && current.querySelector('video');
+    return v ? !v.muted : cfg.sound;
+  };
+  function updateSoundButton() {
+    const on = soundOn();
+    $('icoSoundOff').hidden = !on;
+    $('icoSoundOn').hidden = on;
+    $('lblSound').textContent = on ? '소리 끄기' : '소리 켜기';
+  }
+  function setSound(on) {
+    cfg.sound = on;
+    if (!DEMO) localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+    stage.querySelectorAll('video').forEach((v) => {
+      v.muted = !on;
+      if (on && !paused) v.play().catch(() => { v.muted = true; v.play().catch(() => {}); updateSoundButton(); });
+    });
+    updateSoundButton();
   }
 
   // ---------- 빈 화면 ----------
@@ -449,6 +472,7 @@
   function showHud() {
     updateStatus();
     updateFullButton();
+    updateSoundButton();
     $('overlay').hidden = false;
     clearTimeout(hudTimer);
     hudTimer = setTimeout(hideHud, 8000);
@@ -572,7 +596,9 @@
     if (info === false) {
       if (wentFull) exitFull(); showFormError('폴더에 연결하지 못했습니다. 위 안내를 확인해 주세요.'); return; }
     const sourceChanged = folderId(c.folder) !== folderId(cfg.folder) || keyFor(c) !== keyFor(cfg);
+    const soundChanged = c.sound !== cfg.sound;
     cfg = Object.assign({}, cfg, c);
+    if (soundChanged) setSound(c.sound);
     if (!DEMO) localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
     if (sourceChanged) {
       items.clear(); saveIndex(); fresh.length = 0; bag = []; firstSync = true; lastSync = null; syncError = '';
@@ -757,6 +783,7 @@
     $('overlay').addEventListener('click', (e) => { if (e.target === $('overlay')) hideHud(); else pokeHud(); });
     $('btnPause').addEventListener('click', () => setPaused(!paused));
     $('btnNext').addEventListener('click', () => showNext());
+    $('btnSound').addEventListener('click', () => setSound(!soundOn()));
     $('btnFull').addEventListener('click', () => {
       if (isFull()) { localStorage.setItem(FULL_KEY, '0'); exitFull(); } else { localStorage.setItem(FULL_KEY, '1'); enterFull(); }
       setTimeout(updateFullButton, 600);
