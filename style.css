@@ -129,7 +129,7 @@ a:active { opacity: 0.6; }
   padding: calc(16px + env(safe-area-inset-top)) 32px calc(56px + env(safe-area-inset-bottom));
 }
 .setup-inner { max-width: 640px; margin: 0 auto; }
-.topbar { display: flex; justify-content: flex-end; min-height: 44px; }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 44px; }
 .text-btn {
   font: inherit; font-size: 22px; font-weight: 600; color: var(--ink);
   background: none; border: 0; padding: 10px 0 10px 12px; min-height: 44px; cursor: pointer;
@@ -304,35 +304,98 @@ a.primary.small { min-height: 58px; padding: 0 20px; font-size: 19px; font-weigh
   pointer-events: none;
 }
 
+/* ---------- 글자 크기 고르기 ---------- */
+.size-pick { display: flex; align-items: center; gap: 10px; }
+.size-label { font-size: 18px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+html .topbar .size-pick .seg { display: inline-flex; width: auto; flex-wrap: nowrap; }
+html .topbar .size-pick .seg span { padding: 0 14px; white-space: nowrap; }
+
 /* 태블릿 세로: 버튼 줄을 화면 너비에 꽉 차게 */
-@media (max-width: 1000px) { .hud-actions { width: 100%; } }
+@media (max-width: 1000px) { html:not(.small) .hud-actions { width: 100%; } }
 
 /* 폰: 메뉴는 두 칸씩, 고르기 버튼은 너비에 꽉 차게 */
 @media (max-width: 720px) {
-  .hud { padding-left: 16px; padding-right: 16px; }
-  .hud-actions { flex-wrap: wrap; }
-  .hud-actions .icon-btn { flex: 1 1 40%; min-width: 0; min-height: 104px; gap: 8px; font-size: 21px; }
-  .hud-actions .icon-btn svg { width: 50px; height: 50px; }
-  .input-row { flex-wrap: wrap; }
-  .input-row .secondary { flex: 1 0 100%; }
-  .seg { display: flex; width: 100%; flex-wrap: nowrap; }
-  .seg label { flex: 1 1 auto; }
-  .seg span { min-width: 0; padding: 0 5px; white-space: nowrap; }
+  html:not(.small) .hud { padding-left: 16px; padding-right: 16px; }
+  html:not(.small) .hud-actions { flex-wrap: wrap; }
+  html:not(.small) .hud-actions .icon-btn { flex: 1 1 40%; min-width: 0; min-height: 104px; gap: 8px; font-size: 21px; }
+  html:not(.small) .hud-actions .icon-btn svg { width: 50px; height: 50px; }
+  html:not(.small) .input-row { flex-wrap: wrap; }
+  html:not(.small) .input-row .secondary { flex: 1 0 100%; }
+  html:not(.small) .seg { display: flex; width: 100%; flex-wrap: nowrap; }
+  html:not(.small) .seg label { flex: 1 1 auto; }
+  html:not(.small) .seg span { min-width: 0; padding: 0 5px; white-space: nowrap; }
 }
 /* 폰을 눕혔을 때: 높이가 낮으니 한 줄로 */
 @media (max-height: 520px) {
-  .hud { padding-top: 40px; padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
-  .hud-bar { gap: 10px 24px; }
-  .hud-info { gap: 2px; }
-  .hud-title { font-size: 26px; }
-  .hud-actions { flex-wrap: nowrap; }
-  .hud-actions .icon-btn { flex: 1 1 0; min-width: 0; min-height: 96px; gap: 6px; font-size: 19px; }
-  .hud-actions .icon-btn svg { width: 46px; height: 46px; }
+  html:not(.small) .hud { padding-top: 40px; padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+  html:not(.small) .hud-bar { gap: 10px 24px; }
+  html:not(.small) .hud-info { gap: 2px; }
+  html:not(.small) .hud-title { font-size: 26px; }
+  html:not(.small) .hud-actions { flex-wrap: nowrap; }
+  html:not(.small) .hud-actions .icon-btn { flex: 1 1 0; min-width: 0; min-height: 96px; gap: 6px; font-size: 19px; }
+  html:not(.small) .hud-actions .icon-btn svg { width: 46px; height: 46px; }
 }
 /* 태블릿: 멀리서도 읽히게 메뉴 위 글자를 더 크게 */
 @media (min-width: 721px) and (min-height: 521px) {
-  .hud-title { font-size: 40px; }
-  .hud-date, .hud-meta { font-size: 23px; }
-  .chip, .hud-error { font-size: 21px; }
-  .hud-info { gap: 8px; }
+  html:not(.small) .hud-title { font-size: 40px; }
+  html:not(.small) .hud-date, html:not(.small) .hud-meta { font-size: 23px; }
+  html:not(.small) .chip, html:not(.small) .hud-error { font-size: 21px; }
+  html:not(.small) .hud-info { gap: 8px; }
+}
+
+/* ---------- 보통 크기 (처음 크기) ---------- */
+html.small .empty h2 { font-size: 28px; }
+html.small .empty p { font-size: 17px; }
+html.small .paused-badge { font-size: 14px; }
+html.small .hud-date { font-size: 15px; }
+html.small .hud-title { font-size: 28px; }
+html.small .hud-meta { font-size: 15px; }
+html.small .chip { font-size: 14px; }
+html.small .hud-error { font-size: 14px; }
+html.small .hud-actions { flex: 0 0 auto; gap: 8px; }
+html.small .icon-btn { min-width: 108px; min-height: 100px; padding: 0 12px; gap: 10px; border-radius: 14px; font-size: 16px; font-weight: 600; }
+html.small .icon-btn svg { width: 40px; height: 40px; }
+html.small .text-btn { font-size: 16px; }
+html.small .setup-head p { font-size: 18px; }
+html.small .note h2 { font-size: 18px; }
+html.small .note p { font-size: 15px; }
+html.small .copy-status { font-size: 14px; }
+html.small .sec-title { font-size: 22px; }
+html.small .sec-no { font-size: 15px; }
+html.small .field-label { font-size: 15px; }
+html.small input[type="url"], html.small input[type="text"] { font-size: 17px; min-height: 56px; }
+html.small button.secondary { min-height: 56px; font-size: 16px; }
+html.small .note button.secondary { min-height: 48px; }
+html.small button.primary { min-height: 62px; border-radius: 12px; font-size: 18px; }
+html.small button.primary.small { min-height: 48px; font-size: 16px; }
+html.small .field-status { font-size: 15px; }
+html.small details summary { font-size: 15px; }
+html.small .howto ol { font-size: 15px; }
+html.small .advanced summary { font-size: 16px; }
+html.small .muted { font-size: 14px; }
+html.small .opt-label { font-size: 16px; }
+html.small .opt-hint { font-size: 14px; }
+html.small .seg span { min-width: 56px; min-height: 44px; padding: 0 12px; border-radius: 7px; font-size: 15px; }
+html.small .form-error { font-size: 15px; }
+html.small .foot { font-size: 14px; }
+html.small .guide-sheet { max-width: 480px; }
+html.small .guide-sheet h2 { font-size: 24px; }
+html.small .g-no { width: 28px; height: 28px; font-size: 15px; }
+html.small .guide-steps p { font-size: 17px; }
+html.small .share-ico, html.small .menu-row { font-size: 14px; }
+html.small .menu-row { font-size: 15px; }
+html.small .guide-arrow { font-size: 16px; }
+html.small a.primary.small { min-height: 48px; font-size: 16px; }
+html.small .hold-hint { width: 280px; padding: 14px 18px 12px; font-size: 15px; }
+html.small .hold-hint i { height: 4px; margin-top: 10px; }
+html.small .toast { font-size: 15px; white-space: nowrap; }
+html.small .icon-btn { flex: 0 0 auto; letter-spacing: normal; }
+/* 보통 크기: 작은 폰 */
+@media (max-width: 560px) {
+  html.small .hud { padding-left: 18px; padding-right: 18px; }
+  html.small .hud-actions { width: 100%; flex-wrap: wrap; }
+  html.small .hud-actions .icon-btn { flex: 1 1 0; min-width: 0; min-height: 84px; padding: 0 4px; font-size: 14px; }
+  html.small .hud-actions .icon-btn svg { width: 32px; height: 32px; }
+  /* 전체 화면 버튼까지 5개면 3개 + 2개로 */
+  html.small .hud-actions:has(#btnFull:not([hidden])) .icon-btn { flex-basis: 30%; }
 }

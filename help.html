@@ -7,6 +7,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <title>사용 설명서 — 모두의 전자액자</title>
+<script src="size.js?v=16"></script>
 <style>
   :root { --soft:#f4f5f7; --ink:#0e0e10; --ink-2:#3a3c44; --ink-3:#5f626c; --line:#e3e4e8; --point:#2448ff; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -35,10 +36,34 @@
   details summary::after { content: ""; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); margin-right: 4px; }
   details[open] summary::after { transform: rotate(-135deg); }
   details[open] summary { margin-bottom: 8px; }
+  .size-pick { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-bottom: 20px; }
+  .size-label { font-size: 18px; font-weight: 600; color: var(--ink-2); }
+  .seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 10px; background: var(--soft); }
+  .seg label { position: relative; cursor: pointer; }
+  .seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .seg span { display: flex; align-items: center; justify-content: center; min-width: 62px; min-height: 54px; padding: 0 14px; border-radius: 8px; font-size: 18px; font-weight: 600; color: var(--ink-3); }
+  .seg input:checked + span { background: #fff; color: var(--ink); box-shadow: 0 0 0 1.5px var(--ink); }
+  .seg input:focus-visible + span { outline: 2px solid var(--point); outline-offset: 1px; }
+  html.small .eyebrow { font-size: 15px; }
+  html.small .lead { font-size: 18px; }
+  html.small .facts span { font-size: 14px; }
+  html.small h2 { font-size: 22px; }
+  html.small .num { font-size: 15px; }
+  html.small ol, html.small ul { font-size: 16px; }
+  html.small .k { font-size: 15px; }
+  html.small .muted { font-size: 15px; }
+  html.small .btn { min-height: 60px; font-size: 18px; }
+  html.small details summary { font-size: 19px; }
 </style>
 </head>
 <body>
 <main>
+  <div class="size-pick"><span class="size-label" id="lblSize">글자 크기</span>
+    <div class="seg" role="radiogroup" aria-labelledby="lblSize">
+      <label><input type="radio" name="size" value="small"><span>보통</span></label>
+      <label><input type="radio" name="size" value="big"><span>크게</span></label>
+    </div>
+  </div>
   <p class="eyebrow">사용 설명서</p>
   <h1><span class="pt">모</span>두의 <span class="pt">전</span>자액자</h1>
   <p class="lead">휴대폰에서 구글 드라이브 폴더에 사진을 올리면, 1분 안에 태블릿 액자에 표시됩니다. 아이패드, 갤럭시 탭 등 대부분의 태블릿과 컴퓨터에서 쓸 수 있습니다. 사진과 동영상을 화면 가득 계속 재생합니다.</p>
@@ -99,6 +124,7 @@
     <h2>사용 팁</h2>
     <ul>
       <li>화면을 한 번 누르면 <b>일시정지 · 다음 · 소리 · 설정</b> 버튼과 촬영 날짜가 표시됩니다.</li>
+      <li>설정 화면 맨 위의 <b>글자 크기</b>에서 <b>보통 / 크게</b>를 고를 수 있습니다.</li>
       <li><b>소리 켜기 / 소리 끄기</b> 버튼으로 동영상 소리를 바로 켜고 끕니다. 크기는 기기의 음량 버튼으로 조절합니다.</li>
       <li>폴더에서 지운 사진은 액자에서도 사라집니다.</li>
       <li>동영상은 끝까지 재생한 뒤 다음으로 넘어갑니다. 휴대폰 카메라를 <b>1080p</b>로 설정하면 업로드 시간이 크게 줄어듭니다.</li>

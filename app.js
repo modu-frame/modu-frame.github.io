@@ -8,7 +8,7 @@
   'use strict';
 
   // ---------- 기본값 ----------
-  const APP_VERSION = '15';
+  const APP_VERSION = '16';
   // 공용 API 키: 비어 있으면 각자 자기 키를 넣어야 해요. (이 사이트 주소와 Drive API로만 쓸 수 있게 제한된 키)
   const PUBLIC_KEY = 'AIzaSyArUAhJpY_hdIBUlAtIX-T-E24J5FNlYo0';
   const CFG_KEY = 'frame.config.v1';
