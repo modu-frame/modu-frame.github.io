@@ -8,7 +8,7 @@
   'use strict';
 
   // ---------- 기본값 ----------
-  const APP_VERSION = '14';
+  const APP_VERSION = '15';
   // 공용 API 키: 비어 있으면 각자 자기 키를 넣어야 해요. (이 사이트 주소와 Drive API로만 쓸 수 있게 제한된 키)
   const PUBLIC_KEY = 'AIzaSyArUAhJpY_hdIBUlAtIX-T-E24J5FNlYo0';
   const CFG_KEY = 'frame.config.v1';
@@ -372,7 +372,7 @@
     const on = soundOn();
     $('icoSoundOff').hidden = !on;
     $('icoSoundOn').hidden = on;
-    $('lblSound').textContent = on ? '소리 끄기' : '소리 켜기';
+    $('lblSoundBtn').textContent = on ? '소리 끄기' : '소리 켜기';
   }
   function setSound(on) {
     cfg.sound = on;
@@ -475,10 +475,10 @@
     updateSoundButton();
     $('overlay').hidden = false;
     clearTimeout(hudTimer);
-    hudTimer = setTimeout(hideHud, 8000);
+    hudTimer = setTimeout(hideHud, 15000);
   }
   function hideHud() { $('overlay').hidden = true; clearTimeout(hudTimer); }
-  const pokeHud = () => { clearTimeout(hudTimer); hudTimer = setTimeout(hideHud, 8000); };
+  const pokeHud = () => { clearTimeout(hudTimer); hudTimer = setTimeout(hideHud, 15000); };
 
   // ---------- 설정 화면 ----------
   const form = $('settingsForm');
