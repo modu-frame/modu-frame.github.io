@@ -8,7 +8,7 @@
   'use strict';
 
   // ---------- 기본값 ----------
-  const APP_VERSION = '10';
+  const APP_VERSION = '11';
   // 공용 API 키: 비어 있으면 각자 자기 키를 넣어야 해요. (이 사이트 주소와 Drive API로만 쓸 수 있게 제한된 키)
   const PUBLIC_KEY = 'AIzaSyArUAhJpY_hdIBUlAtIX-T-E24J5FNlYo0';
   const CFG_KEY = 'frame.config.v1';
@@ -406,9 +406,19 @@
       if (p && p.catch) p.catch(() => {});
     } catch {}
   }
+  // 홈 화면 앱인데도 주소 막대가 붙어 있는지 (예전 주소의 아이콘으로 열면 이렇게 돼요)
+  function hasBars() {
+    const a = Math.max(screen.width, screen.height), b = Math.min(screen.width, screen.height);
+    return (innerWidth > innerHeight ? b : a) - innerHeight > 60;
+  }
+  // 브라우저로 볼 때는, 직접 끄지 않았다면 화면을 누를 때 전체 화면으로 바꿔요
+  function autoFull() {
+    if (!isHomeApp() && fullSupported() && !isFull() && localStorage.getItem(FULL_KEY) !== '0') { enterFull(); return true; }
+    return false;
+  }
   function exitFull() { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch {} }
   function updateFullButton() {
-    $('btnFull').hidden = isHomeApp();
+    $('btnFull').hidden = !fullSupported() || (isHomeApp() && !hasBars());
     $('lblFull').textContent = isFull() ? '전체 화면 끄기' : '전체 화면';
   }
 
@@ -471,6 +481,7 @@
   }
 
   function openSettings() {
+    if (isFull()) exitFull();   // 전체 화면에서 글자를 입력하면 Safari가 경고를 띄워요. 저장하면 다시 켜져요
     hideHud();
     $('cfgFolder').value = DEMO ? '' : cfg.folder;
     $('cfgKey').value = DEMO ? '' : cfg.apiKey;
@@ -559,9 +570,12 @@
     if (!folderId(c.folder)) { showFormError('구글 드라이브 폴더 링크를 입력해 주세요.'); return; }
     if (!keyFor(c)) { $('advanced').open = true; showFormError('Google API 키를 입력해 주세요.'); return; }
     $('btnSave').disabled = true;
+    if (document.activeElement) document.activeElement.blur();
+    const wentFull = autoFull();   // 버튼을 누른 바로 그 순간에만 전체 화면을 켤 수 있어요
     const info = await checkFolder();
     $('btnSave').disabled = false;
-    if (info === false) { showFormError('폴더에 연결하지 못했습니다. 위 안내를 확인해 주세요.'); return; }
+    if (info === false) {
+      if (wentFull) exitFull(); showFormError('폴더에 연결하지 못했습니다. 위 안내를 확인해 주세요.'); return; }
     const sourceChanged = folderId(c.folder) !== folderId(cfg.folder) || keyFor(c) !== keyFor(cfg);
     cfg = Object.assign({}, cfg, c);
     if (!DEMO) localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
@@ -722,13 +736,13 @@
 
     stage.addEventListener('click', () => {
       keepAwake();
+      autoFull();
       if (cfg.lock) {
         if (holdOpened) { holdOpened = false; return; }   // 길게 눌러 방금 메뉴를 연 경우
         if (!$('overlay').hidden) { hideHud(); return; }
         showToast('아이 잠금 중 · 메뉴는 3초 길게 누르기');
         return;
       }
-      if (!isHomeApp() && localStorage.getItem(FULL_KEY) === '1' && !isFull()) enterFull();
       if ($('overlay').hidden) showHud(); else hideHud();
     });
     stage.addEventListener('pointerdown', startHold);
