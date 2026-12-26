@@ -8,7 +8,7 @@
   'use strict';
 
   // ---------- 기본값 ----------
-  const APP_VERSION = '16';
+  const APP_VERSION = '17';
   // 공용 API 키: 비어 있으면 각자 자기 키를 넣어야 해요. (이 사이트 주소와 Drive API로만 쓸 수 있게 제한된 키)
   const PUBLIC_KEY = 'AIzaSyArUAhJpY_hdIBUlAtIX-T-E24J5FNlYo0';
   const CFG_KEY = 'frame.config.v1';
@@ -357,8 +357,8 @@
       if (current) scheduleAdvance(seq); else showNext();
     }
     $('pausedBadge').hidden = !paused;
-    $('icoPause').hidden = paused;
-    $('icoPlay').hidden = !paused;
+    showIcon('icoPause', !paused);
+    showIcon('icoPlay', paused);
     $('lblPause').textContent = paused ? '재생' : '일시정지';
   }
 
@@ -368,10 +368,12 @@
     const v = current && current.querySelector('video');
     return v ? !v.muted : cfg.sound;
   };
+  // svg에는 .hidden 속성이 없어서(대입해도 화면이 안 바뀜) hidden 표시를 직접 넣고 뺍니다.
+  function showIcon(id, show) { $(id).toggleAttribute('hidden', !show); }
   function updateSoundButton() {
     const on = soundOn();
-    $('icoSoundOff').hidden = !on;
-    $('icoSoundOn').hidden = on;
+    showIcon('icoSoundOff', on);
+    showIcon('icoSoundOn', !on);
     $('lblSoundBtn').textContent = on ? '소리 끄기' : '소리 켜기';
   }
   function setSound(on) {
