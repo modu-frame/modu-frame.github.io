@@ -8,7 +8,7 @@
   'use strict';
 
   // ---------- 기본값 ----------
-  const APP_VERSION = '11';
+  const APP_VERSION = '12';
   // 공용 API 키: 비어 있으면 각자 자기 키를 넣어야 해요. (이 사이트 주소와 Drive API로만 쓸 수 있게 제한된 키)
   const PUBLIC_KEY = 'AIzaSyArUAhJpY_hdIBUlAtIX-T-E24J5FNlYo0';
   const CFG_KEY = 'frame.config.v1';
@@ -713,6 +713,7 @@
   const HOLD_MS = 3000;
   let holdTimer = 0, holdHintTimer = 0, holdOpened = false, toastTimer = 0;
   function startHold() {
+    holdOpened = false;
     if (!cfg.lock) return;
     cancelHold();
     holdHintTimer = setTimeout(() => {
@@ -734,7 +735,7 @@
     loadIndex();
     if ('serviceWorker' in navigator && !DEMO) navigator.serviceWorker.register('sw.js').catch(() => {});
 
-    stage.addEventListener('click', () => {
+    const tapStage = () => {
       keepAwake();
       autoFull();
       if (cfg.lock) {
@@ -744,10 +745,20 @@
         return;
       }
       if ($('overlay').hidden) showHud(); else hideHud();
-    });
+    };
+    stage.addEventListener('click', tapStage);
     stage.addEventListener('pointerdown', startHold);
     ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => stage.addEventListener(ev, cancelHold));
-    stage.addEventListener('contextmenu', (e) => e.preventDefault());
+    // 아이폰·아이패드는 길게 누르면 사진을 들어 올려 끌려고 해서, 누르기가 중간에 끊겨요.
+    // 아이 잠금 중에는 기기의 기본 동작을 막고 직접 처리해요.
+    stage.addEventListener('touchstart', (e) => { if (cfg.lock && e.cancelable) e.preventDefault(); }, { passive: false });
+    stage.addEventListener('touchend', (e) => {
+      if (!cfg.lock) return;
+      if (e.cancelable) e.preventDefault();
+      cancelHold();
+      if (e.touches.length === 0) tapStage();
+    }, { passive: false });
+    ['contextmenu', 'dragstart', 'selectstart'].forEach((ev) => stage.addEventListener(ev, (e) => e.preventDefault()));
     $('overlay').addEventListener('click', (e) => { if (e.target === $('overlay')) hideHud(); else pokeHud(); });
     $('btnPause').addEventListener('click', () => setPaused(!paused));
     $('btnNext').addEventListener('click', () => showNext());
