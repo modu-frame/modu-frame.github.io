@@ -8,7 +8,7 @@
   'use strict';
 
   // ---------- 기본값 ----------
-  const APP_VERSION = '12';
+  const APP_VERSION = '13';
   // 공용 API 키: 비어 있으면 각자 자기 키를 넣어야 해요. (이 사이트 주소와 Drive API로만 쓸 수 있게 제한된 키)
   const PUBLIC_KEY = 'AIzaSyArUAhJpY_hdIBUlAtIX-T-E24J5FNlYo0';
   const CFG_KEY = 'frame.config.v1';
@@ -406,11 +406,6 @@
       if (p && p.catch) p.catch(() => {});
     } catch {}
   }
-  // 홈 화면 앱인데도 주소 막대가 붙어 있는지 (예전 주소의 아이콘으로 열면 이렇게 돼요)
-  function hasBars() {
-    const a = Math.max(screen.width, screen.height), b = Math.min(screen.width, screen.height);
-    return (innerWidth > innerHeight ? b : a) - innerHeight > 60;
-  }
   // 브라우저로 볼 때는, 직접 끄지 않았다면 화면을 누를 때 전체 화면으로 바꿔요
   function autoFull() {
     if (!isHomeApp() && fullSupported() && !isFull() && localStorage.getItem(FULL_KEY) !== '0') { enterFull(); return true; }
@@ -418,7 +413,7 @@
   }
   function exitFull() { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch {} }
   function updateFullButton() {
-    $('btnFull').hidden = !fullSupported() || (isHomeApp() && !hasBars());
+    $('btnFull').hidden = isHomeApp() || !fullSupported(); // 홈 화면 앱은 이미 전체 화면이고, 누르면 X 표시만 생겨요
     $('lblFull').textContent = isFull() ? '전체 화면 끄기' : '전체 화면';
   }
 
